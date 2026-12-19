@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Screen and Camera Recorder</title>
+  <link rel="stylesheet" href="recorder.css">
+</head>
+<body>
+  <main>
+    <h1>Screen and Camera Recorder</h1>
+
+    <canvas id="preview" width="1280" height="720"></canvas>
+
+    <section class="panel">
+      <h2>Camera filter</h2>
+      <div id="filters" class="chips" role="group" aria-label="Camera filter"></div>
+    </section>
+
+    <section class="panel options">
+      <label><input type="checkbox" id="useCamera" checked> Camera</label>
+      <label><input type="checkbox" id="useMic" checked> Microphone</label>
+      <label><input type="checkbox" id="useSystemAudio" checked> Tab or system audio</label>
+
+      <label>Camera position
+        <select id="corner">
+          <option value="bottom-right">Bottom right</option>
+          <option value="bottom-left">Bottom left</option>
+          <option value="top-right">Top right</option>
+          <option value="top-left">Top left</option>
+        </select>
+      </label>
+
+      <label>Camera size
+        <select id="size">
+          <option value="0.18">Small</option>
+          <option value="0.26" selected>Medium</option>
+          <option value="0.36">Large</option>
+        </select>
+      </label>
+
+      <label>Camera shape
+        <select id="shape">
+          <option value="circle">Circle</option>
+          <option value="rounded">Rounded square</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="controls">
+      <button id="start" class="primary">Start recording</button>
+      <button id="pause" disabled>Pause</button>
+      <button id="stop" disabled>Stop and save</button>
+      <span id="timer">00:00</span>
+    </section>
+
+    <p id="status">Ready. Press Start and choose what to share.</p>
+
+    <section id="result" hidden>
+      <video id="playback" controls></video>
+      <a id="download" class="button">Download again</a>
+    </section>
+  </main>
+  <script src="vendor/face_mesh/face_mesh.js"></script>
+  <script type="module" src="recorder.js"></script>
+</body>
+</html>
