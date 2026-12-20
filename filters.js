@@ -3,6 +3,8 @@ export const FILTERS = [
   { id: "balaclava", label: "Balaclava", needsFace: true },
   { id: "glow", label: "Glowing eyes", needsFace: true },
   { id: "glitch", label: "Glitch X eyes", needsFace: true },
+  { id: "xeyes", label: "X eyes", needsFace: true },
+  { id: "glitchx", label: "Glitch X only", needsFace: true },
   { id: "aliens", label: "Alien stickers", needsFace: true }
 ];
 
@@ -120,6 +122,12 @@ export class FilterEngine {
         break;
       case "aliens":
         this.aliens(video, metrics);
+        break;
+      case "xeyes":
+        this.xEyes(video, metrics);
+        break;
+      case "glitchx":
+        this.glitchX(video, metrics);
         break;
       default:
         this.drawBase(video, "none");
@@ -332,6 +340,70 @@ export class FilterEngine {
       ctx.lineTo(-reach, reach);
       ctx.stroke();
       ctx.restore();
+    });
+  }
+
+  xEyes(video, m) {
+    this.drawBase(video, "none");
+    if (!m) return;
+
+    const ctx = this.ctx;
+    const reach = m.eyeDistance * 0.2;
+    const weight = Math.max(4, m.eyeDistance * 0.07);
+
+    [m.rightEye, m.leftEye].forEach(eye => {
+      ctx.save();
+      ctx.translate(eye.x, eye.y);
+      ctx.rotate(m.angle);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-reach, -reach);
+      ctx.lineTo(reach, reach);
+      ctx.moveTo(reach, -reach);
+      ctx.lineTo(-reach, reach);
+      ctx.lineWidth = weight * 1.9;
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
+      ctx.stroke();
+      ctx.lineWidth = weight;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  glitchX(video, m) {
+    this.drawBase(video, "grayscale(1) contrast(1.4) brightness(1.08)");
+    this.glitchSlices();
+    if (!m) return;
+
+    const ctx = this.ctx;
+    const reach = m.eyeDistance * 0.2;
+    const weight = Math.max(4, m.eyeDistance * 0.07);
+    const split = Math.max(2, m.eyeDistance * 0.035);
+    const jitter = Math.random() < 0.25 ? (Math.random() - 0.5) * m.eyeDistance * 0.12 : 0;
+    const layers = [
+      { color: "rgba(255, 225, 40, 0.9)", dx: -split + jitter },
+      { color: "rgba(40, 110, 255, 0.9)", dx: split + jitter },
+      { color: "#fffbe6", dx: 0 }
+    ];
+
+    [m.rightEye, m.leftEye].forEach(eye => {
+      layers.forEach(layer => {
+        ctx.save();
+        ctx.translate(eye.x, eye.y);
+        ctx.rotate(m.angle);
+        ctx.translate(layer.dx, 0);
+        ctx.lineCap = "round";
+        ctx.lineWidth = weight;
+        ctx.strokeStyle = layer.color;
+        ctx.beginPath();
+        ctx.moveTo(-reach, -reach);
+        ctx.lineTo(reach, reach);
+        ctx.moveTo(reach, -reach);
+        ctx.lineTo(-reach, reach);
+        ctx.stroke();
+        ctx.restore();
+      });
     });
   }
 
